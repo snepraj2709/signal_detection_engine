@@ -45,6 +45,27 @@ class SegmentationOutput:
 
 
 @dataclass(slots=True)
+class SemanticChangePoint:
+    timestep: int
+    distance: float
+    method: str
+
+
+@dataclass(slots=True)
+class ChangePointOutput:
+    signal_changepoints: dict[str, list[int]]
+    semantic_changepoints: list[SemanticChangePoint]
+    merged_changepoints: list[int]
+
+
+@dataclass(slots=True)
+class Phase:
+    start: int
+    end: int
+    phase_id: int
+
+
+@dataclass(slots=True)
 class SignalDetectionOutput:
     journal_entry: JournalEntry
     signal_vector: SignalVector

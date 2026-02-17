@@ -21,7 +21,7 @@ from cognitive_signal.models.types import (
 )
 from cognitive_signal.pipeline import SignalDetectionPipeline
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "SignalDetectionPipeline",

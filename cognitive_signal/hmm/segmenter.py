@@ -36,6 +36,15 @@ OBSERVATION_FEATURE_NAMES = [
 ]
 
 
+def _readable_name(signal_name: str) -> str:
+    mapping = {
+        "self_focus": "self-focus",
+        "social_orientation": "social",
+        "action_ratio": "action",
+    }
+    return mapping.get(signal_name, signal_name)
+
+
 class StateSegmenter:
     def prepare_observations(self, signal_vectors: list[SignalVector]) -> np.ndarray:
         if not signal_vectors:
@@ -147,33 +156,44 @@ class StateSegmenter:
         if len(feature_names) != means.shape[1]:
             raise ValueError("feature_names length must match state_means width.")
 
-        index_by_name = {name: index for index, name in enumerate(feature_names)}
+        scalar_names = list(SCALAR_FEATURE_NAMES)
         scalar_indices = [
-            index_by_name[name] for name in SCALAR_FEATURE_NAMES if name in index_by_name
+            index for index, name in enumerate(feature_names) if name in scalar_names
         ]
-        if not scalar_indices:
-            scalar_indices = list(range(max(0, means.shape[1] - 6), means.shape[1]))
+        if len(scalar_indices) != len(scalar_names):
+            raise ValueError(
+                "feature_names must contain all scalar signal names for state labeling."
+            )
 
-        scalar_names = [feature_names[index] for index in scalar_indices]
         scalar_means = means[:, scalar_indices]
-        baseline = np.mean(scalar_means, axis=0)
+        cross_state_mean = np.mean(scalar_means, axis=0)
+        cross_state_std = np.std(scalar_means, axis=0)
 
         labels: dict[int, str] = {}
         for state_id in range(means.shape[0]):
-            centered = scalar_means[state_id] - baseline
-            high_candidates = np.where(centered >= 0.5)[0]
-            low_candidates = np.where(centered <= -0.5)[0]
+            state_scalars = scalar_means[state_id]
+            with np.errstate(divide="ignore", invalid="ignore"):
+                z_scores = np.where(
+                    cross_state_std > 1e-8,
+                    (state_scalars - cross_state_mean) / cross_state_std,
+                    0.0,
+                )
 
-            if high_candidates.size > 0 and low_candidates.size > 0:
-                high_idx = int(high_candidates[np.argmax(centered[high_candidates])])
-                low_idx = int(low_candidates[np.argmin(centered[low_candidates])])
-                high_name = scalar_names[high_idx].replace("_", "-")
-                low_name = scalar_names[low_idx].replace("_", "-")
+            high_idx = int(np.argmax(z_scores))
+            low_idx = int(np.argmin(z_scores))
+            high_name = _readable_name(scalar_names[high_idx])
+            low_name = _readable_name(scalar_names[low_idx])
+
+            has_high = bool(z_scores[high_idx] > 0.5)
+            has_low = bool(z_scores[low_idx] < -0.5)
+            if has_high and has_low:
                 labels[state_id] = f"high-{high_name}-low-{low_name}"
-            elif high_candidates.size > 0 or low_candidates.size > 0:
-                labels[state_id] = "mixed-state"
+            elif has_high:
+                labels[state_id] = f"high-{high_name}"
+            elif has_low:
+                labels[state_id] = f"low-{low_name}"
             else:
-                labels[state_id] = "neutral-state"
+                labels[state_id] = f"neutral-state-{state_id}"
 
         return labels
 

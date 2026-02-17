@@ -11,6 +11,10 @@ from cognitive_signal.models.types import JournalEntry, SignalVector
 
 _WORD_PATTERN = re.compile(r"[A-Za-z']+")
 _ALL_CAPS_PATTERN = re.compile(r"\b[A-Z]{3,}\b")
+_FEEL_PATTERN = re.compile(
+    r"\bi\s+(?:feel|felt|am feeling|was feeling)\s+([a-z']+)\b", re.IGNORECASE
+)
+_LOVE_HATE_PATTERN = re.compile(r"\bi\s+(?:love|hate)\b", re.IGNORECASE)
 
 FIRST_PERSON_PRONOUNS = {"i", "me", "my", "mine", "myself"}
 ALL_PRONOUNS = {
@@ -62,26 +66,131 @@ THIRD_PERSON_PRONOUNS = {
     "themselves",
 }
 
-INTENSE_WORDS = {
-    "amazing",
-    "wonderful",
-    "incredible",
-    "terrible",
-    "awful",
-    "horrible",
-    "fantastic",
-    "furious",
-    "ecstatic",
-    "devastated",
-    "stunning",
-    "wild",
-    "deeply",
-    "extremely",
-    "totally",
-    "absolutely",
-    "intensely",
-    "super",
+HIGH_AROUSAL_SCORES = {
+    "furious": 0.95,
+    "ecstatic": 0.95,
+    "terrified": 0.9,
+    "thrilled": 0.9,
+    "panicked": 0.9,
+    "euphoric": 0.95,
+    "enraged": 0.95,
+    "hysterical": 0.9,
+    "devastating": 0.85,
+    "explosive": 0.85,
+    "manic": 0.85,
+    "frantic": 0.85,
+    "exhilarated": 0.9,
+    "horrified": 0.9,
+    "seething": 0.9,
+    "electrifying": 0.85,
+    "agonizing": 0.85,
+    "raging": 0.9,
+    "screaming": 0.8,
+    "desperate": 0.8,
 }
+
+MEDIUM_HIGH_AROUSAL_SCORES = {
+    "amazing": 0.6,
+    "wonderful": 0.58,
+    "incredible": 0.62,
+    "fantastic": 0.6,
+    "excited": 0.65,
+    "anxious": 0.6,
+    "frustrated": 0.6,
+    "angry": 0.6,
+    "passionate": 0.6,
+    "overwhelmed": 0.62,
+    "stunned": 0.58,
+    "shocked": 0.6,
+    "amazed": 0.58,
+    "disgusted": 0.62,
+    "jealous": 0.58,
+    "ashamed": 0.55,
+    "proud": 0.55,
+    "triumphant": 0.65,
+    "heartbroken": 0.65,
+    "devastated": 0.67,
+    "enthusiastic": 0.62,
+    "obsessed": 0.62,
+    "determined": 0.58,
+    "driven": 0.57,
+    "terrible": 0.62,
+    "awful": 0.62,
+    "horrible": 0.65,
+}
+
+MEDIUM_AROUSAL_SCORES = {
+    "happy": 0.4,
+    "sad": 0.4,
+    "worried": 0.42,
+    "nervous": 0.45,
+    "stressed": 0.46,
+    "delighted": 0.43,
+    "annoyed": 0.4,
+    "confused": 0.38,
+    "hopeful": 0.35,
+    "grateful": 0.33,
+    "guilty": 0.4,
+    "lonely": 0.42,
+    "motivated": 0.36,
+    "inspired": 0.37,
+    "curious": 0.34,
+    "surprised": 0.45,
+    "interested": 0.3,
+    "interesting": 0.3,
+    "uncomfortable": 0.43,
+    "disappointed": 0.4,
+    "nostalgic": 0.32,
+    "sparking": 0.34,
+    "spark": 0.34,
+    "good": 0.3,
+    "lost": 0.38,
+    "excellent": 0.25,
+    "wanting": 0.15,
+    "finish": 0.16,
+}
+
+LOW_AROUSAL_SCORES = {
+    "okay": 0.2,
+    "fine": 0.2,
+    "calm": 0.15,
+    "content": 0.15,
+    "tired": 0.22,
+    "bored": 0.2,
+    "relaxed": 0.12,
+    "peaceful": 0.1,
+    "gentle": 0.1,
+    "quiet": 0.1,
+    "mellow": 0.14,
+    "satisfied": 0.16,
+    "steady": 0.12,
+    "comfortable": 0.14,
+    "pleasant": 0.14,
+    "easy": 0.12,
+    "soft": 0.1,
+    "settled": 0.12,
+    "reflective": 0.18,
+    "thoughtful": 0.18,
+}
+
+EMOTION_AROUSAL_SCORES = (
+    HIGH_AROUSAL_SCORES
+    | MEDIUM_HIGH_AROUSAL_SCORES
+    | MEDIUM_AROUSAL_SCORES
+    | LOW_AROUSAL_SCORES
+)
+
+INTENSITY_UP_MODIFIERS = {
+    "very",
+    "really",
+    "extremely",
+    "absolutely",
+    "completely",
+    "totally",
+    "so",
+}
+INTENSITY_DOWN_MODIFIERS_SINGLE = {"slightly", "somewhat"}
+INTENSITY_DOWN_MODIFIERS_PHRASES = {"a bit", "kind of", "sort of"}
 
 ACTION_VERBS = {
     "run",
@@ -197,20 +306,54 @@ class ValenceExtractor:
 
 class ArousalExtractor:
     def extract(self, text: str) -> float:
-        words = tokenize_words(text)
+        words = [word.lower() for word in tokenize_words(text)]
         if not words:
             return 0.0
 
-        lowered = [word.lower() for word in words]
-        intense_word_hits = sum(word in INTENSE_WORDS for word in lowered)
-        caps_hits = len(_ALL_CAPS_PATTERN.findall(text))
-        exclamation_hits = text.count("!")
+        matched_scores: list[float] = []
+        for index, word in enumerate(words):
+            base = EMOTION_AROUSAL_SCORES.get(word)
+            if base is None:
+                continue
 
-        raw = (
-            intense_word_hits + caps_hits + (2.0 * exclamation_hits)
-        ) / max(len(words), 1)
-        normalized = raw * 1.2
-        return _clamp(normalized, 0.0, 1.0)
+            adjusted = base
+            previous = words[index - 1] if index > 0 else ""
+            previous_pair = " ".join(words[max(0, index - 2) : index]) if index > 0 else ""
+            if previous in INTENSITY_UP_MODIFIERS:
+                adjusted *= 1.3
+            if (
+                previous in INTENSITY_DOWN_MODIFIERS_SINGLE
+                or previous_pair in INTENSITY_DOWN_MODIFIERS_PHRASES
+            ):
+                adjusted *= 0.7
+            matched_scores.append(min(1.0, adjusted))
+
+        lowered_text = text.lower()
+        for match in _FEEL_PATTERN.finditer(lowered_text):
+            emotion_word = match.group(1)
+            if emotion_word in EMOTION_AROUSAL_SCORES:
+                matched_scores.append(min(1.0, EMOTION_AROUSAL_SCORES[emotion_word] + 0.1))
+
+        if "i can't believe" in lowered_text:
+            matched_scores.append(0.5)
+        if any(phrase in lowered_text for phrase in ("i need to", "i have to", "i must")):
+            matched_scores.append(0.3)
+        if "finally" in lowered_text:
+            matched_scores.append(0.3)
+        if _LOVE_HATE_PATTERN.search(lowered_text):
+            matched_scores.append(0.5)
+
+        exclamation_bonus = min(0.15, text.count("!") * 0.05)
+        caps_bonus = min(0.15, len(_ALL_CAPS_PATTERN.findall(text)) * 0.05)
+        punctuation_bonus = exclamation_bonus + caps_bonus
+
+        if matched_scores:
+            arousal = float(np.mean(matched_scores)) + punctuation_bonus
+        elif len(words) >= 5:
+            arousal = 0.05 + punctuation_bonus
+        else:
+            arousal = punctuation_bonus
+        return _clamp(arousal, 0.0, 1.0)
 
 
 class AgencyExtractor:

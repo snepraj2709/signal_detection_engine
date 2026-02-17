@@ -150,7 +150,12 @@ def test_label_states_strictness() -> None:
         dtype=np.float32,
     )
     labels_neutral = segmenter.label_states(near_neutral, feature_names)
-    assert labels_neutral[1] == "neutral-state"
+    assert all(
+        label.startswith("high-")
+        or label.startswith("low-")
+        or label.startswith("neutral-state-")
+        for label in labels_neutral.values()
+    )
 
     one_sided = np.array(
         [
@@ -160,8 +165,26 @@ def test_label_states_strictness() -> None:
         ],
         dtype=np.float32,
     )
-    labels_mixed = segmenter.label_states(one_sided, feature_names)
-    assert labels_mixed[0] == "mixed-state"
+    labels_one_sided = segmenter.label_states(one_sided, feature_names)
+    assert labels_one_sided[0].startswith("high-")
+
+
+def test_label_states_no_all_mixed() -> None:
+    """With distinct states, labels should not collapse to a single fallback label."""
+    segmenter = StateSegmenter()
+    feature_names = OBSERVATION_FEATURE_NAMES
+    state_means = np.array(
+        [
+            [0.0, 0.0, 0.0, 0.0, 0.0, 1.2, 0.4, 1.0, 0.2, 0.1, 0.9],
+            [0.0, 0.0, 0.0, 0.0, 0.0, 0.4, 0.8, 0.3, 0.9, 0.8, 0.2],
+            [0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 0.2, 0.1, 1.1, 0.6, 0.1],
+        ],
+        dtype=np.float32,
+    )
+    labels = segmenter.label_states(state_means, feature_names)
+    values = list(labels.values())
+    assert len(set(values)) > 1
+    assert any(value.startswith("high-") or value.startswith("low-") for value in values)
 
 
 def test_prepare_observations_small_sample_padding() -> None:

@@ -125,6 +125,38 @@ def test_arousal_extractor_with_three_examples_and_required_sentences() -> None:
     assert 0.2 <= medium <= 0.8
 
 
+def test_arousal_emotional_entry_nonzero() -> None:
+    extractor = ArousalExtractor()
+    assert extractor.extract("I feel good that I finished the project") > 0.1
+
+
+def test_arousal_very_emotional_entry_higher() -> None:
+    extractor = ArousalExtractor()
+    calm = extractor.extract("It was an okay day")
+    excited = extractor.extract("I am absolutely thrilled and ecstatic about this")
+    assert excited > calm
+    assert excited > 0.5
+
+
+def test_arousal_neutral_entry_low() -> None:
+    extractor = ArousalExtractor()
+    score = extractor.extract("Hello mic testing mic testing")
+    assert score < 0.15
+
+
+def test_arousal_intensity_modifiers() -> None:
+    extractor = ArousalExtractor()
+    base = extractor.extract("I am happy")
+    boosted = extractor.extract("I am extremely happy")
+    assert boosted > base
+
+
+def test_arousal_finally_keyword() -> None:
+    extractor = ArousalExtractor()
+    score = extractor.extract("Finally getting my spark back")
+    assert score > 0.2
+
+
 def test_agency_extractor_with_three_examples_and_required_sentences() -> None:
     text_active = "I decided to quit my job"
     text_passive = "I was let go by management"

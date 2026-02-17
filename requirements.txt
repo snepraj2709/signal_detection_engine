@@ -1,0 +1,7 @@
+numpy
+pytest
+sentence-transformers
+vaderSentiment
+spacy
+scipy
+scikit-learn

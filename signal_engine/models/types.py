@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from signal_engine.dissonance.detector import DissonanceVector
+    from signal_engine.semantic.motion import SemanticMotionOutput
 
 
 @dataclass(slots=True)
@@ -67,11 +71,15 @@ class Phase:
 
 @dataclass(slots=True)
 class SignalDetectionOutput:
-    journal_entry: JournalEntry
-    signal_vector: SignalVector
-    temporal_signal: TemporalSignal
-    semantic_motion_score: float
-    dissonance_score: float
-    latent_state: str
-    changepoint_score: float
-    layer_outputs: dict[str, Any] = field(default_factory=dict)
+    journal_entries: list[JournalEntry]
+    signal_vectors: list[SignalVector]
+    dissonance_vectors: list[DissonanceVector]
+    temporal_signals: dict[str, list[TemporalSignal]]
+    semantic_motion: SemanticMotionOutput
+    segmentation: SegmentationOutput
+    state_labels: dict[int, str]
+    changepoints: ChangePointOutput
+    phases: list[Phase]
+    _raw_observations: np.ndarray | None = None
+    _raw_feature_names: list[str] | None = None
+    _raw_processing_seconds: float | None = None

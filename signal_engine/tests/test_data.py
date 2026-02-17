@@ -5,16 +5,21 @@ from datetime import timedelta
 
 import numpy as np
 
+from signal_engine.dissonance.detector import DissonanceVector
 from signal_engine.data.generate_test_data import (
     DEFAULT_START_DATE,
     generate_synthetic_entries,
 )
 from signal_engine.models.types import (
+    ChangePointOutput,
+    Phase,
     JournalEntry,
+    SegmentationOutput,
     SignalDetectionOutput,
     SignalVector,
     TemporalSignal,
 )
+from signal_engine.semantic.motion import SemanticMotionOutput
 
 
 def test_generate_60_entries_with_daily_timestamps() -> None:
@@ -70,18 +75,50 @@ def test_all_dataclasses_instantiate_correctly() -> None:
         volatility=0.3,
         persistence=0.8,
     )
+    dissonance = DissonanceVector(
+        protest_positivity=0.1,
+        passive_agency_talk=0.2,
+        social_isolation_conflict=0.3,
+        forced_calm=0.0,
+        overall_dissonance=0.15,
+    )
+    semantic_motion = SemanticMotionOutput(
+        step_distances=[0.0],
+        reduced_embeddings=np.zeros((1, 3), dtype=np.float32),
+        drift_vectors=[np.zeros(3, dtype=np.float32)],
+        identity_shifts=[],
+    )
+    segmentation = SegmentationOutput(
+        state_sequence=[0],
+        transition_matrix=np.array([[1.0]], dtype=np.float32),
+        state_means=np.zeros((1, 11), dtype=np.float32),
+        state_covariances=np.zeros((1, 11, 11), dtype=np.float32),
+        log_likelihood=-1.0,
+    )
+    changepoints = ChangePointOutput(
+        signal_changepoints={"valence": [1]},
+        semantic_changepoints=[],
+        merged_changepoints=[1],
+    )
+    phases = [Phase(start=0, end=0, phase_id=0)]
+
     output = SignalDetectionOutput(
-        journal_entry=entry,
-        signal_vector=signal_vector,
-        temporal_signal=temporal_signal,
-        semantic_motion_score=0.45,
-        dissonance_score=0.12,
-        latent_state="transitional",
-        changepoint_score=0.31,
+        journal_entries=[entry],
+        signal_vectors=[signal_vector],
+        dissonance_vectors=[dissonance],
+        temporal_signals={"valence": [temporal_signal]},
+        semantic_motion=semantic_motion,
+        segmentation=segmentation,
+        state_labels={0: "neutral-state"},
+        changepoints=changepoints,
+        phases=phases,
+        _raw_observations=np.zeros((1, 11), dtype=np.float32),
+        _raw_feature_names=["f1"],
+        _raw_processing_seconds=0.01,
     )
 
-    assert output.journal_entry.entry_id == "entry_001"
-    assert output.signal_vector.embedding.shape == (8,)
-    assert output.temporal_signal.persistence == 0.8
-    assert output.latent_state == "transitional"
-    assert isinstance(output.layer_outputs, dict)
+    assert output.journal_entries[0].entry_id == "entry_001"
+    assert output.signal_vectors[0].embedding.shape == (8,)
+    assert output.temporal_signals["valence"][0].persistence == 0.8
+    assert output.dissonance_vectors[0].overall_dissonance == 0.15
+    assert output.state_labels[0] == "neutral-state"

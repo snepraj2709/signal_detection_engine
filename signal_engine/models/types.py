@@ -36,6 +36,15 @@ class TemporalSignal:
 
 
 @dataclass(slots=True)
+class SegmentationOutput:
+    state_sequence: list[int]
+    transition_matrix: np.ndarray
+    state_means: np.ndarray
+    state_covariances: np.ndarray
+    log_likelihood: float
+
+
+@dataclass(slots=True)
 class SignalDetectionOutput:
     journal_entry: JournalEntry
     signal_vector: SignalVector

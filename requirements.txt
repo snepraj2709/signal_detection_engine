@@ -5,3 +5,4 @@ vaderSentiment
 spacy
 scipy
 scikit-learn
+hmmlearn

@@ -8,7 +8,7 @@ import random
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from signal_engine.models.types import JournalEntry
+from cognitive_signal.models.types import JournalEntry
 
 DEFAULT_START_DATE = datetime(2025, 1, 1, 9, 0, 0)
 DEFAULT_SEED = 42

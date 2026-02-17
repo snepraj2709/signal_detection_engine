@@ -3,8 +3,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from signal_engine.changepoint.detector import ChangePointDetector, SCALAR_SIGNALS
-from signal_engine.models.types import SignalVector
+from cognitive_signal.changepoint.detector import ChangePointDetector, SCALAR_SIGNALS
+from cognitive_signal.models.types import SignalVector
 
 
 def _build_phase_fixture() -> tuple[list[SignalVector], list[np.ndarray]]:

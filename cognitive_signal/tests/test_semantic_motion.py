@@ -3,9 +3,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from signal_engine.data.generate_test_data import generate_synthetic_entries
-from signal_engine.semantic.motion import SemanticMotionAnalyzer
-from signal_engine.signals.extractors import SemanticEmbedder
+from cognitive_signal.data.generate_test_data import generate_synthetic_entries
+from cognitive_signal.semantic.motion import SemanticMotionAnalyzer
+from cognitive_signal.signals.extractors import SemanticEmbedder
 
 
 @pytest.fixture(scope="module")

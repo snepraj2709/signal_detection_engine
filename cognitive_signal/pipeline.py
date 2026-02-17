@@ -6,10 +6,10 @@ from time import perf_counter
 
 import numpy as np
 
-from signal_engine.changepoint.detector import SCALAR_SIGNALS, ChangePointDetector
-from signal_engine.dissonance.detector import DissonanceDetector, DissonanceVector
-from signal_engine.hmm.segmenter import OBSERVATION_FEATURE_NAMES, StateSegmenter
-from signal_engine.models.types import (
+from cognitive_signal.changepoint.detector import SCALAR_SIGNALS, ChangePointDetector
+from cognitive_signal.dissonance.detector import DissonanceDetector, DissonanceVector
+from cognitive_signal.hmm.segmenter import OBSERVATION_FEATURE_NAMES, StateSegmenter
+from cognitive_signal.models.types import (
     ChangePointOutput,
     JournalEntry,
     Phase,
@@ -17,9 +17,9 @@ from signal_engine.models.types import (
     SignalDetectionOutput,
     SignalVector,
 )
-from signal_engine.semantic.motion import SemanticMotionAnalyzer, SemanticMotionOutput
-from signal_engine.signals.extractors import SignalExtractor
-from signal_engine.temporal.analyzer import TemporalAnalyzer
+from cognitive_signal.semantic.motion import SemanticMotionAnalyzer, SemanticMotionOutput
+from cognitive_signal.signals.extractors import SignalExtractor
+from cognitive_signal.temporal.analyzer import TemporalAnalyzer
 
 DISSONANCE_FIELDS = [
     "protest_positivity",

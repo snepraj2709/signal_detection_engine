@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 
-from signal_engine.models.types import JournalEntry, SignalVector
+from cognitive_signal.models.types import JournalEntry, SignalVector
 
 _WORD_PATTERN = re.compile(r"[A-Za-z']+")
 _ALL_CAPS_PATTERN = re.compile(r"\b[A-Z]{3,}\b")

@@ -9,7 +9,7 @@ from hmmlearn import hmm
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from signal_engine.models.types import SegmentationOutput, SignalVector
+from cognitive_signal.models.types import SegmentationOutput, SignalVector
 
 try:
     from hmmlearn.base import ConvergenceWarning

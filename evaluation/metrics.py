@@ -6,8 +6,8 @@ from typing import Any
 
 import numpy as np
 
-from signal_engine.changepoint.detector import SCALAR_SIGNALS
-from signal_engine.models.types import Phase, SignalVector, TemporalSignal
+from cognitive_signal.changepoint.detector import SCALAR_SIGNALS
+from cognitive_signal.models.types import Phase, SignalVector, TemporalSignal
 
 
 def orthogonality_check(signal_vectors: list[SignalVector]) -> dict[str, Any]:

@@ -7,7 +7,7 @@ import ruptures as rpt
 from scipy.stats import wasserstein_distance
 from sklearn.decomposition import PCA
 
-from signal_engine.models.types import (
+from cognitive_signal.models.types import (
     ChangePointOutput,
     Phase,
     SemanticChangePoint,

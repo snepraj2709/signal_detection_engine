@@ -5,11 +5,11 @@ from dataclasses import dataclass
 import numpy as np
 import pytest
 
-from signal_engine.changepoint.detector import SCALAR_SIGNALS
-from signal_engine.data.generate_test_data import generate_synthetic_entries
-from signal_engine.dissonance.detector import DissonanceVector
-from signal_engine.models.types import JournalEntry, SignalVector
-from signal_engine.pipeline import DISSONANCE_FIELDS, SignalDetectionPipeline
+from cognitive_signal.changepoint.detector import SCALAR_SIGNALS
+from cognitive_signal.data.generate_test_data import generate_synthetic_entries
+from cognitive_signal.dissonance.detector import DissonanceVector
+from cognitive_signal.models.types import JournalEntry, SignalVector
+from cognitive_signal.pipeline import DISSONANCE_FIELDS, SignalDetectionPipeline
 
 
 @dataclass(slots=True)

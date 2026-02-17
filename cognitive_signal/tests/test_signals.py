@@ -6,8 +6,8 @@ from typing import Any
 
 import numpy as np
 
-from signal_engine.models.types import JournalEntry
-from signal_engine.signals.extractors import (
+from cognitive_signal.models.types import JournalEntry
+from cognitive_signal.signals.extractors import (
     ActionRatioExtractor,
     AgencyExtractor,
     ArousalExtractor,

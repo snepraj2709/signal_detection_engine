@@ -4,6 +4,7 @@ __pycache__/
 *.pyo
 *.pyd
 *.so
+*.pyc
 
 # Virtual environments
 .venv/
@@ -34,4 +35,4 @@ htmlcov/
 .DS_Store
 
 # Generated sample data
-signal_engine/data/synthetic_entries.jsonl
+cognitive_signal/data/synthetic_entries.jsonl

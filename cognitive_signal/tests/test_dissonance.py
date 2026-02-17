@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from signal_engine.dissonance.detector import DissonanceDetector
-from signal_engine.models.types import SignalVector
+from cognitive_signal.dissonance.detector import DissonanceDetector
+from cognitive_signal.models.types import SignalVector
 
 
 def _signal(

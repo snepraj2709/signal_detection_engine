@@ -7,7 +7,7 @@ import re
 
 import numpy as np
 
-from signal_engine.models.types import SignalVector
+from cognitive_signal.models.types import SignalVector
 
 _WORD_PATTERN = re.compile(r"[A-Za-z']+")
 _CLAUSE_PATTERN = re.compile(r"[.!?;]+")

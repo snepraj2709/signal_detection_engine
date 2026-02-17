@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
-    from signal_engine.dissonance.detector import DissonanceVector
-    from signal_engine.semantic.motion import SemanticMotionOutput
+    from cognitive_signal.dissonance.detector import DissonanceVector
+    from cognitive_signal.semantic.motion import SemanticMotionOutput
 
 
 @dataclass(slots=True)

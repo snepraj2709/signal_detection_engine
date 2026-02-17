@@ -5,12 +5,12 @@ from datetime import timedelta
 
 import numpy as np
 
-from signal_engine.dissonance.detector import DissonanceVector
-from signal_engine.data.generate_test_data import (
+from cognitive_signal.dissonance.detector import DissonanceVector
+from cognitive_signal.data.generate_test_data import (
     DEFAULT_START_DATE,
     generate_synthetic_entries,
 )
-from signal_engine.models.types import (
+from cognitive_signal.models.types import (
     ChangePointOutput,
     Phase,
     JournalEntry,
@@ -19,7 +19,7 @@ from signal_engine.models.types import (
     SignalVector,
     TemporalSignal,
 )
-from signal_engine.semantic.motion import SemanticMotionOutput
+from cognitive_signal.semantic.motion import SemanticMotionOutput
 
 
 def test_generate_60_entries_with_daily_timestamps() -> None:

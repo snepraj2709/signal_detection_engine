@@ -5,10 +5,10 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from signal_engine.data.generate_test_data import generate_synthetic_entries
-from signal_engine.hmm.segmenter import OBSERVATION_FEATURE_NAMES, StateSegmenter
-from signal_engine.models.types import SignalVector
-from signal_engine.signals.extractors import SignalExtractor
+from cognitive_signal.data.generate_test_data import generate_synthetic_entries
+from cognitive_signal.hmm.segmenter import OBSERVATION_FEATURE_NAMES, StateSegmenter
+from cognitive_signal.models.types import SignalVector
+from cognitive_signal.signals.extractors import SignalExtractor
 
 
 def _build_phase_coded_signal_vectors() -> list[SignalVector]:

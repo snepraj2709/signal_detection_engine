@@ -7,7 +7,7 @@ from typing import Callable
 import numpy as np
 from scipy.stats import linregress
 
-from signal_engine.models.types import SignalVector, TemporalSignal
+from cognitive_signal.models.types import SignalVector, TemporalSignal
 
 SIGNAL_FIELD_MAP: dict[str, Callable[[SignalVector], float]] = {
     "valence": lambda value: value.valence,

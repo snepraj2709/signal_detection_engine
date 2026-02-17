@@ -12,9 +12,9 @@ from evaluation.metrics import (
     phase_alignment_score,
     temporal_consistency,
 )
-from signal_engine.data.generate_test_data import generate_synthetic_entries
-from signal_engine.models.types import Phase
-from signal_engine.pipeline import SignalDetectionPipeline
+from cognitive_signal.data.generate_test_data import generate_synthetic_entries
+from cognitive_signal.models.types import Phase
+from cognitive_signal.pipeline import SignalDetectionPipeline
 
 
 def _ground_truth_phases(n_entries: int) -> list[Phase]:

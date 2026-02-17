@@ -7,7 +7,7 @@ from evaluation.metrics import (
     phase_alignment_score,
     temporal_consistency,
 )
-from signal_engine.models.types import Phase, SignalVector, TemporalSignal
+from cognitive_signal.models.types import Phase, SignalVector, TemporalSignal
 
 
 def _signal(

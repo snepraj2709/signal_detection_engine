@@ -3,8 +3,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from signal_engine.models.types import SignalVector, TemporalSignal
-from signal_engine.temporal.analyzer import TemporalAnalyzer
+from cognitive_signal.models.types import SignalVector, TemporalSignal
+from cognitive_signal.temporal.analyzer import TemporalAnalyzer
 
 
 def _signal(
